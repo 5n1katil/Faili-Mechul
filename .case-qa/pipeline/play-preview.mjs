@@ -22,7 +22,8 @@ const DIFFICULTY_LABELS = { caylak: 'Çaylak', dedektif: 'Dedektif', baskomiser:
 const BANNED_KEYS = ['logicRules', 'qaRationale', 'qaSemanticFacts', 'qaPortfolioRegistry', 'qaPolicy', 'qaPattern', 'qaAiReview', 'solutionNarrative'];
 
 export function repoRoot(start = process.cwd()) {
-  let dir = path.resolve(start);
+  const clean = typeof start === 'string' && /^\/[A-Za-z]:[\\/]/.test(start) ? start.slice(1) : start;
+  let dir = path.resolve(clean);
   while (dir !== path.dirname(dir)) {
     if (fs.existsSync(path.join(dir, '.case-qa', 'pipeline', 'policy.json'))) return dir;
     dir = path.dirname(dir);
@@ -211,8 +212,11 @@ export function buildPlaySite({ repo = repoRoot(), contentSha = null } = {}) {
       difficulty_label: DIFFICULTY_LABELS[record.difficulty] || record.difficulty,
       playable: gaps.length === 0, content_hash: contentHash, gaps
     };
+    const closing = text(entry.candidate.solutionNarrative || entry.candidate.closingNarrative || entry.candidate.cozumAnlatimi);
     if (item.playable) {
       item.payload = simulatorPayload(record);
+      if (closing && JSON.stringify(item.payload).includes(closing)) throw new Error('PLAY_CLOSING_LEAK');
+      if (closing) item.closing = closing;
       for (const card of [...record.suspects, ...record.weapons, ...record.locations]) {
         const located = iconPath(card.icon);
         if (!located || Object.prototype.hasOwnProperty.call(assetUrls, card.icon)) continue;
