@@ -2651,7 +2651,7 @@ try {
       assert.equal(fs.readFileSync('.case-qa/pipeline/tren-review.mjs', 'utf8').includes('fm-tren-pin-'), false);
       assert.notEqual(TREN_REVIEW_CONTENT_HASH, 'a084f84420e8e67d7eae702e8a3f839f34e27e00b3a6874c25d15eb487933e3a');
       assert.notEqual(TREN_REVIEW_CONTENT_HASH, 'd65b04b02b787fb1e2d0b337a76868bbd1178f0ed05371b8c71b68f7fda01694');
-      const drift = fs.mkdtempSync('/tmp/fm-tren-drift-');
+      const drift = fs.mkdtempSync(path.join(os.tmpdir(), 'fm-tren-drift-'));
       await assert.rejects(() => reviewTrenCandidate({
         root: drift,
         caller: async () => { calls++; throw new Error('UNEXPECTED_TRANSPORT'); }

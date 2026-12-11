@@ -85,7 +85,10 @@ test('real HTML bonus buttons use the simulator lets and charge 30, 60 and 90', 
     else server.once('listening', () => resolve(server.address().port));
   });
   const debugPort = await freePort();
-  const chrome = spawn('google-chrome', [
+  const chromeExecutable = process.env.CHROME_BIN || (process.platform === 'win32'
+    ? (['C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'].find(p => fs.existsSync(p)) || 'google-chrome')
+    : 'google-chrome');
+  const chrome = spawn(chromeExecutable, [
     '--headless=new', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage',
     `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`, 'about:blank'
   ], { stdio: 'ignore', detached: true });
