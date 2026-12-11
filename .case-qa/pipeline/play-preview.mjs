@@ -22,7 +22,8 @@ const DIFFICULTY_LABELS = { caylak: 'Çaylak', dedektif: 'Dedektif', baskomiser:
 const BANNED_KEYS = ['logicRules', 'qaRationale', 'qaSemanticFacts', 'qaPortfolioRegistry', 'qaPolicy', 'qaPattern', 'qaAiReview', 'solutionNarrative'];
 
 export function repoRoot(start = process.cwd()) {
-  let dir = path.resolve(start);
+  const clean = typeof start === 'string' && /^\/[A-Za-z]:[\\/]/.test(start) ? start.slice(1) : start;
+  let dir = path.resolve(clean);
   while (dir !== path.dirname(dir)) {
     if (fs.existsSync(path.join(dir, '.case-qa', 'pipeline', 'policy.json'))) return dir;
     dir = path.dirname(dir);
